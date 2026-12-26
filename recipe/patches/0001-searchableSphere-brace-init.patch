@@ -1,0 +1,20 @@
+Initialise minor and major with braces in searchableSphere.cxx.
+
+Before glibc 2.28, <sys/types.h> pulls in <sys/sysmacros.h>, which defines the
+function-like macros major() and minor(). With the 2.17 sysroot the two member
+initialisers are expanded and the file doesn't compile.
+
+--- a/src/meshTools/searchableSurfaces/searchableSphere/searchableSphere.cxx
++++ b/src/meshTools/searchableSurfaces/searchableSphere/searchableSphere.cxx
+@@ -517,9 +517,9 @@
+     const vector& radii
+ )
+ :
+-    minor(0),
++    minor{0},
+     mezzo(1),
+-    major(2),
++    major{2},
+     shape(shapeType::GENERAL)
+ {
+     #ifdef FULLDEBUG

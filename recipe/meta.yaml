@@ -1,17 +1,19 @@
 {% set name = "openfoam" %}
-{% set version = "2412" %}
+{% set version = "2612" %}
 
 package:
   name: {{ name|lower }}
   version: {{ version }}
 
 source:
-  url: https://develop.openfoam.com/Development/openfoam/-/archive/OpenFOAM-v{{ version }}/openfoam-OpenFOAM-v{{ version }}.tar.gz
-  sha256: 27d06edb4a6ffc6f88a494edd3b289d5d0a0874866a416b6b0d0a26aba2d9c4a
+  url: https://downloads.sourceforge.net/project/openfoam/v{{ version }}/OpenFOAM-v{{ version }}.tgz
+  sha256: a69c87ca88f38c8459051944036d908253bc305944d1f4a28090ca152f50d252
+  patches:
+    - patches/0001-searchableSphere-brace-init.patch
 
 build:
   skip: True  # [not linux]
-  number: 2
+  number: 0
   rpaths:
     - lib/
     - lib/sys-mpich/
@@ -48,10 +50,15 @@ requirements:
     - metis
 
 test:
+  files:
+    - duct3d/
   commands:
     - test -f ${PREFIX}/lib/libOpenFOAM.so  # [linux]
     - test -f ${PREFIX}/bin/blockMesh  # [linux]    
+    - test -f ${PREFIX}/lib/sys-mpich/libPstream.so  # [linux]
     - ${PREFIX}/bin/foamTestTutorial -full incompressible/simpleFoam/pitzDaily
+    # pitzDaily is 2-D and stays right when the tensor transpose is miscompiled, this duct does not
+    - bash duct3d/check.sh
 
 about:
   home: https://openfoam.com/
@@ -61,7 +68,7 @@ about:
     software package released by the ESI.
   license: GPL-3.0-only
   license_family: GPL
-  license_file: COPYING
+  license_file: LICENSE.md
   doc_url: https://www.openfoam.com/documentation/overview
   dev_url: https://www.openfoam.com/download/openfoam-repositories
 
