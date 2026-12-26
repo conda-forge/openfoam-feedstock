@@ -16,6 +16,10 @@ sed -i 's/= ld/?= ld/g' ${FOAM_DIR_NAME}/wmake/rules/General/general
 # source foam dot file throws error if not compiled
 # modify the the output folder of the binaries 
 sed -i 's/\$WM_PROJECT_DIR\/platforms\/\$WM_OPTIONS/\$\{PREFIX\}/g' ${FOAM_DIR_NAME}/etc/config.sh/settings
+# install the MPI libraries in lib/sys-mpich, where the rpath and the activation script look for them
+sed -i 's/FOAM_MPI=mpich-3.3/FOAM_MPI=sys-mpich/' ${FOAM_DIR_NAME}/etc/config.sh/mpi
+sed -i 's/FOAM_MPI mpich-3.3/FOAM_MPI sys-mpich/' ${FOAM_DIR_NAME}/etc/config.csh/mpi
+grep -q 'FOAM_MPI=sys-mpich' ${FOAM_DIR_NAME}/etc/config.sh/mpi
 source "${FOAM_DIR_NAME}/etc/bashrc" WM_COMPILER=Gcc WM_MPLIB=MPICH || true
 export CONFIGSHDIR=${FOAM_DIR_NAME}/etc/config.sh
 
@@ -60,8 +64,12 @@ echo "c++FLAGS += -L ${FOAM_LIBBIN} ${LDFLAGS}" >> "${FOAM_DIR_NAME}/wmake/rules
 # remove Allwmake falsely sets the headers to the system
 rm "${FOAM_DIR_NAME}/applications/utilities/mesh/manipulation/setSet/Allwmake"
 
+# the release tarball carries the optional modules, the package does not ship them
+export FOAM_MODULE_PREFIX=none
+
 #   compile openfoam
-${FOAM_DIR_NAME}/Allwmake -j $CPU_COUNT -q -l
+# no -l: it pipes the output through tee, the exit status is lost and a failed build gets packaged
+${FOAM_DIR_NAME}/Allwmake -j $CPU_COUNT -q
 
 #   install
 echo "Installing ..."

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # set all env vars
-export FOAM_API=2412
+export FOAM_API=2612
 
 export WM_PROJECT_DIR="${CONDA_PREFIX}"
 export WM_ARCH=linux64
